@@ -1,0 +1,802 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seven Vital Functions of Living Things - Science Spelling Lab</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes pulse-success {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    @keyframes shake-error {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .anim-success {
+      animation: pulse-success 0.4s ease-in-out;
+    }
+    .anim-error {
+      animation: shake-error 0.4s ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-white">
+
+  <!-- Header Section -->
+  <header class="bg-slate-800 border-b border-slate-700 shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <span class="text-xs uppercase tracking-widest font-semibold text-emerald-400">Junior Science Spelling Lab</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Seven Vital Functions of Living Things</h1>
+      </div>
+      <!-- Mode Toggle Buttons -->
+      <div class="flex items-center bg-slate-900 p-1.5 rounded-xl border border-slate-700">
+        <button id="tabMode1" onclick="switchMode('termSpell')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-emerald-600 text-white shadow-sm">
+          Mode 1: Term Spelling
+        </button>
+        <button id="tabMode2" onclick="switchMode('phraseBuild')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white">
+          Mode 2: Phrase Builder
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Canvas -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
+
+    <!-- Live Score & Progress Dashboard -->
+    <section class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col gap-3">
+      <div class="flex items-center justify-between text-sm sm:text-base">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400">Current Score:</span>
+          <span id="scoreDisplay" class="text-2xl font-black text-emerald-400">0</span>
+          <span class="text-slate-500 text-xs font-semibold">PTS</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400">Progress:</span>
+          <span id="progressText" class="font-bold text-slate-200">0 / 7</span>
+        </div>
+        <button onclick="resetCurrentGame()" class="text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium transition flex items-center gap-1.5 border border-slate-600">
+          <span>🔄</span> Reset Mode
+        </button>
+      </div>
+
+      <!-- Progress Bar Track -->
+      <div class="w-full bg-slate-900 rounded-full h-3.5 p-0.5 overflow-hidden border border-slate-700">
+        <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-300 w-0"></div>
+      </div>
+    </section>
+
+    <!-- Feedback Toast Notification Area -->
+    <div id="feedbackContainer" class="hidden rounded-xl p-4 text-center font-medium transition-all duration-300 border"></div>
+
+    <!-- ================= MODE 1: TERM SPELLING LAB ================= -->
+    <div id="modeSpellContainer" class="flex flex-col gap-6">
+
+      <!-- Spelling Card -->
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 shadow-xl flex flex-col items-center gap-6">
+        <div class="flex items-center justify-between w-full max-w-xl">
+          <span class="text-xs uppercase tracking-wider font-bold text-slate-400">Spell the missing term for this sentence:</span>
+          <button id="listenBtn" onclick="speakCurrentSentence()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-600/60 text-emerald-300 hover:bg-emerald-900 transition flex items-center gap-1.5 font-medium">
+            <span>🔊</span> Listen
+          </button>
+        </div>
+
+        <!-- Sentence Frame with Missing Blank -->
+        <div id="spellSentencePrompt" class="text-lg sm:text-xl font-medium text-slate-200 text-center max-w-xl">
+          <!-- Injected via JS -->
+        </div>
+
+        <!-- Dynamic Letter Slots -->
+        <div id="letterSlotsContainer" class="flex flex-wrap gap-2 justify-center py-2">
+          <!-- Injected via JS -->
+        </div>
+
+        <!-- Action Tools: Hint, Backspace, Clear -->
+        <div class="flex items-center gap-3">
+          <button onclick="provideHint()" class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-300 text-xs sm:text-sm font-semibold border border-slate-600 transition flex items-center gap-1">
+            <span>💡</span> Hint (+1 Letter)
+          </button>
+          <button onclick="handleBackspace()" class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-600 transition flex items-center gap-1">
+            <span>⌫</span> Backspace
+          </button>
+          <button onclick="clearCurrentSpelling()" class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-rose-300 text-xs sm:text-sm font-semibold border border-slate-600 transition flex items-center gap-1">
+            <span>🗑️</span> Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- On-Screen Keypad -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-md">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs uppercase tracking-wider font-bold text-emerald-400">On-Screen Keyboard (or type on your physical keyboard):</span>
+          <span class="text-xs text-slate-400">A - Z</span>
+        </div>
+        <div id="keyboardContainer" class="flex flex-col gap-2 items-center">
+          <!-- Virtual Keys Injected via JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================= MODE 2: PHRASE BUILDER ================= -->
+    <div id="modePhraseContainer" class="hidden flex flex-col gap-6">
+
+      <!-- Target Sentence Area -->
+      <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 shadow-xl flex flex-col items-center gap-5">
+        <div class="flex items-center justify-between w-full max-w-xl">
+          <span class="text-xs uppercase tracking-wider font-bold text-slate-400">Arrange words to spell the exact phrase:</span>
+          <button onclick="speakCurrentPhraseTarget()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-950/80 border border-emerald-600/60 text-emerald-300 hover:bg-emerald-900 transition flex items-center gap-1.5 font-medium">
+            <span>🔊</span> Listen
+          </button>
+        </div>
+
+        <!-- Constructed Sentence Drop Zone -->
+        <div id="constructedPhraseZone" class="w-full min-h-[90px] p-4 bg-slate-900/90 rounded-xl border-2 border-dashed border-emerald-500/50 flex flex-wrap gap-2.5 items-center justify-center">
+          <span id="phrasePlaceholder" class="text-slate-500 text-sm italic">Click word chips from the bank below to spell the sentence in order...</span>
+        </div>
+
+        <div class="flex gap-3">
+          <button onclick="checkConstructedPhrase()" class="px-6 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-white transition shadow-md text-sm sm:text-base">
+            Check Phrase ✔️
+          </button>
+          <button onclick="resetPhraseDraft()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium transition text-sm border border-slate-600">
+            Reset Words 🔄
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrambled Word Bank -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-md">
+        <span class="text-xs uppercase tracking-wider font-bold text-emerald-400 block mb-3">Scrambled Word Bank:</span>
+        <div id="phraseWordBank" class="flex flex-wrap gap-2.5 justify-center">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Completion Modal Card (Hidden by default) -->
+    <div id="completionCard" class="hidden bg-slate-800 border-2 border-emerald-500 rounded-2xl p-8 text-center shadow-2xl flex flex-col items-center gap-4 my-auto">
+      <div class="w-16 h-16 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center text-3xl">🎉</div>
+      <h3 class="text-2xl font-black text-white">Outstanding Work!</h3>
+      <p id="completionSummary" class="text-slate-300 max-w-md"></p>
+      <div class="flex gap-3 mt-2">
+        <button onclick="resetCurrentGame()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-white transition shadow-lg">
+          Play Again
+        </button>
+        <button id="modalSwitchBtn" onclick="switchModeAndPlayNext()" class="px-6 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-slate-200 transition border border-slate-600">
+          Try Next Mode
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer with Verbatim Review (Without lead phrase) -->
+  <footer class="bg-slate-950 border-t border-slate-800 py-6 mt-12 text-slate-400 text-xs">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div>
+        <p class="font-semibold text-slate-300">Exact Scientific Reference:</p>
+        <p class="italic text-slate-400 mt-0.5">Living things need food. • Living things need oxygen. • Living things move. • Living things grow. • Living things detect and react to stimuli. • Living things excrete. • Living things reproduce.</p>
+      </div>
+      <div class="text-right">
+        <p>Fully Self-Contained Web Learning Module</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Canvas for Confetti -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <script>
+    /* =========================================================================
+       VERBATIM CURRICULUM DATA (STRICT UNALTERED REPRODUCTION)
+       ========================================================================= */
+    const VERBATIM_STATEMENTS = [
+      { id: 1, term: "food", prefix: "Living things need ", blankDisplay: "Living things need [ ? ].", full: "Living things need food." },
+      { id: 2, term: "oxygen", prefix: "Living things need ", blankDisplay: "Living things need [ ? ].", full: "Living things need oxygen." },
+      { id: 3, term: "move", prefix: "Living things ", blankDisplay: "Living things [ ? ].", full: "Living things move." },
+      { id: 4, term: "grow", prefix: "Living things ", blankDisplay: "Living things [ ? ].", full: "Living things grow." },
+      { id: 5, term: "detect and react to stimuli", prefix: "Living things ", blankDisplay: "Living things [ ? ].", full: "Living things detect and react to stimuli." },
+      { id: 6, term: "excrete", prefix: "Living things ", blankDisplay: "Living things [ ? ].", full: "Living things excrete." },
+      { id: 7, term: "reproduce", prefix: "Living things ", blankDisplay: "Living things [ ? ].", full: "Living things reproduce." }
+    ];
+
+    /* =========================================================================
+       AUDIO SYNTHESIZER (WEB AUDIO API - ZERO EXTERNAL ASSET DEPENDENCY)
+       ========================================================================= */
+    const AudioEngine = {
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      },
+      playSuccess() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.2); // G5
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      },
+      playError() {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now); // A3
+        osc.frequency.linearRampToValueAtTime(146.83, now + 0.25); // D3
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      },
+      playComplete() {
+        this.init();
+        if (!this.ctx) return;
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+          const now = this.ctx.currentTime + (idx * 0.12);
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        });
+      }
+    };
+
+    /* Text to speech helper */
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        utterance.lang = 'en-US';
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    /* =========================================================================
+       GAME STATE MANAGEMENT
+       ========================================================================= */
+    let currentMode = 'termSpell'; // 'termSpell' or 'phraseBuild'
+    let score = 0;
+
+    // Mode 1: Term Spelling State
+    let spellDeck = [];
+    let currentSpellIndex = 0;
+    let spellCompletedCount = 0;
+    let currentInputChars = [];
+
+    // Mode 2: Phrase Builder State
+    let phraseDeck = [];
+    let currentPhraseIndex = 0;
+    let phraseCompletedCount = 0;
+    let activeDraftWords = [];
+    let availableBankWords = [];
+
+    // UI Elements
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const progressText = document.getElementById('progressText');
+    const progressBar = document.getElementById('progressBar');
+    const feedbackContainer = document.getElementById('feedbackContainer');
+    const completionCard = document.getElementById('completionCard');
+    const modeSpellContainer = document.getElementById('modeSpellContainer');
+    const modePhraseContainer = document.getElementById('modePhraseContainer');
+    const tabMode1 = document.getElementById('tabMode1');
+    const tabMode2 = document.getElementById('tabMode2');
+
+    /* =========================================================================
+       UTILITY FUNCTIONS
+       ========================================================================= */
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function updateScore(points) {
+      score = Math.max(0, score + points);
+      scoreDisplay.textContent = score;
+    }
+
+    function showFeedback(isCorrect, message, verbatimFix = null) {
+      feedbackContainer.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-500', 'text-emerald-200', 'bg-rose-950/80', 'border-rose-500', 'text-rose-200', 'anim-success', 'anim-error');
+
+      if (isCorrect) {
+        AudioEngine.playSuccess();
+        feedbackContainer.className = 'rounded-xl p-4 text-center font-medium transition-all duration-300 border bg-emerald-950/80 border-emerald-500 text-emerald-200 anim-success shadow-lg';
+        feedbackContainer.innerHTML = `<span class="text-xl mr-1.5">✔️</span> ${message}`;
+      } else {
+        AudioEngine.playError();
+        feedbackContainer.className = 'rounded-xl p-4 text-center font-medium transition-all duration-300 border bg-rose-950/80 border-rose-500 text-rose-200 anim-error shadow-lg';
+        feedbackContainer.innerHTML = `
+          <div class="flex flex-col gap-1 items-center justify-center">
+            <div><span class="text-xl mr-1.5">❌</span> ${message}</div>
+            ${verbatimFix ? `<div class="text-xs sm:text-sm font-semibold text-white bg-rose-900/60 px-3 py-1 rounded-md border border-rose-700/60 mt-1">Correct sentence: "${verbatimFix}"</div>` : ''}
+          </div>
+        `;
+      }
+
+      clearTimeout(window.feedbackTimeout);
+      window.feedbackTimeout = setTimeout(() => {
+        feedbackContainer.classList.add('hidden');
+      }, 3200);
+    }
+
+    /* =========================================================================
+       MODE 1: TERM SPELLING LAB ENGINE
+       ========================================================================= */
+    function initSpellMode() {
+      spellDeck = shuffleArray(VERBATIM_STATEMENTS);
+      currentSpellIndex = 0;
+      spellCompletedCount = 0;
+      updateSpellProgress();
+      renderCurrentSpellQuestion();
+      renderVirtualKeyboard();
+    }
+
+    function updateSpellProgress() {
+      progressText.textContent = `${spellCompletedCount} / ${VERBATIM_STATEMENTS.length}`;
+      const pct = (spellCompletedCount / VERBATIM_STATEMENTS.length) * 100;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    function renderCurrentSpellQuestion() {
+      if (currentSpellIndex >= spellDeck.length) {
+        showModeCompletion("Awesome! You successfully spelled all seven vital function terms!");
+        return;
+      }
+
+      const q = spellDeck[currentSpellIndex];
+      currentInputChars = [];
+
+      document.getElementById('spellSentencePrompt').innerHTML = `
+        <span class="text-slate-300">${q.prefix}</span>
+        <span class="text-emerald-400 font-bold underline decoration-dotted decoration-2 underline-offset-8">[ spell here ]</span>
+      `;
+
+      renderLetterSlots();
+    }
+
+    function renderLetterSlots() {
+      const q = spellDeck[currentSpellIndex];
+      const targetTerm = q.term;
+      const container = document.getElementById('letterSlotsContainer');
+      container.innerHTML = '';
+
+      for (let i = 0; i < targetTerm.length; i++) {
+        const expectedChar = targetTerm[i];
+        const slot = document.createElement('div');
+
+        if (expectedChar === ' ') {
+          slot.className = "w-4 h-11 flex items-center justify-center text-slate-500 font-bold";
+          slot.textContent = '•';
+        } else {
+          const charEntered = currentInputChars[i] || '';
+          slot.className = `w-9 sm:w-11 h-11 sm:h-12 rounded-xl flex items-center justify-center font-bold text-lg sm:text-xl border-2 transition-all duration-150 ${
+            charEntered 
+              ? 'bg-emerald-950/80 border-emerald-400 text-emerald-200' 
+              : 'bg-slate-900/90 border-slate-600 text-slate-500'
+          }`;
+          slot.textContent = charEntered.toUpperCase();
+        }
+        container.appendChild(slot);
+      }
+    }
+
+    function handleInputCharacter(char) {
+      if (currentSpellIndex >= spellDeck.length) return;
+      const q = spellDeck[currentSpellIndex];
+      const targetTerm = q.term;
+
+      let nextIndex = currentInputChars.length;
+      if (nextIndex >= targetTerm.length) return;
+
+      // Auto skip spaces
+      if (targetTerm[nextIndex] === ' ') {
+        currentInputChars.push(' ');
+        nextIndex++;
+      }
+
+      currentInputChars.push(char.toLowerCase());
+
+      renderLetterSlots();
+
+      // Check if full length reached
+      if (currentInputChars.length === targetTerm.length) {
+        const typedString = currentInputChars.join('');
+        if (typedString.toLowerCase() === targetTerm.toLowerCase()) {
+          updateScore(15);
+          spellCompletedCount++;
+          updateSpellProgress();
+          showFeedback(true, `Correct spelling! "${q.full}"`);
+
+          currentSpellIndex++;
+          if (currentSpellIndex < spellDeck.length) {
+            setTimeout(renderCurrentSpellQuestion, 600);
+          } else {
+            setTimeout(() => {
+              showModeCompletion("Incredible spelling mastery of all seven functions!");
+            }, 800);
+          }
+        } else {
+          updateScore(-2);
+          showFeedback(false, "Spelling mismatch! Try again.", q.full);
+          const slotsContainer = document.getElementById('letterSlotsContainer');
+          slotsContainer.classList.add('anim-error');
+          setTimeout(() => {
+            slotsContainer.classList.remove('anim-error');
+            clearCurrentSpelling();
+          }, 600);
+        }
+      }
+    }
+
+    function handleBackspace() {
+      if (currentInputChars.length === 0) return;
+      currentInputChars.pop();
+      if (currentInputChars.length > 0 && spellDeck[currentSpellIndex].term[currentInputChars.length - 1] === ' ') {
+        currentInputChars.pop();
+      }
+      renderLetterSlots();
+    }
+
+    function clearCurrentSpelling() {
+      currentInputChars = [];
+      renderLetterSlots();
+    }
+
+    function provideHint() {
+      if (currentSpellIndex >= spellDeck.length) return;
+      const targetTerm = spellDeck[currentSpellIndex].term;
+      let nextIndex = currentInputChars.length;
+
+      if (nextIndex < targetTerm.length) {
+        if (targetTerm[nextIndex] === ' ') {
+          currentInputChars.push(' ');
+          nextIndex++;
+        }
+        if (nextIndex < targetTerm.length) {
+          handleInputCharacter(targetTerm[nextIndex]);
+          updateScore(-1);
+        }
+      }
+    }
+
+    function speakCurrentSentence() {
+      if (currentSpellIndex < spellDeck.length) {
+        speakText(spellDeck[currentSpellIndex].full);
+      }
+    }
+
+    /* Virtual Keyboard */
+    function renderVirtualKeyboard() {
+      const keyboardContainer = document.getElementById('keyboardContainer');
+      keyboardContainer.innerHTML = '';
+
+      const rows = [
+        ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+        ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+      ];
+
+      rows.forEach(row => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = "flex gap-1.5 sm:gap-2 justify-center";
+        row.forEach(letter => {
+          const keyBtn = document.createElement('button');
+          keyBtn.className = "w-8 sm:w-10 h-10 sm:h-11 rounded-lg bg-slate-700 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base border border-slate-600 hover:border-emerald-500 transition active:scale-95 shadow";
+          keyBtn.textContent = letter;
+          keyBtn.onclick = () => handleInputCharacter(letter);
+          rowDiv.appendChild(keyBtn);
+        });
+        keyboardContainer.appendChild(rowDiv);
+      });
+    }
+
+    /* Physical Keyboard Listener */
+    window.addEventListener('keydown', (e) => {
+      if (currentMode !== 'termSpell') return;
+      if (e.key === 'Backspace') {
+        handleBackspace();
+      } else if (/^[a-zA-Z]$/.test(e.key)) {
+        handleInputCharacter(e.key.toLowerCase());
+      }
+    });
+
+    /* =========================================================================
+       MODE 2: PHRASE BUILDER ENGINE
+       ========================================================================= */
+    function initPhraseMode() {
+      phraseDeck = shuffleArray(VERBATIM_STATEMENTS);
+      currentPhraseIndex = 0;
+      phraseCompletedCount = 0;
+      updatePhraseProgress();
+      renderCurrentPhraseQuestion();
+    }
+
+    function updatePhraseProgress() {
+      progressText.textContent = `${phraseCompletedCount} / ${VERBATIM_STATEMENTS.length}`;
+      const pct = (phraseCompletedCount / VERBATIM_STATEMENTS.length) * 100;
+      progressBar.style.width = `${pct}%`;
+    }
+
+    function renderCurrentPhraseQuestion() {
+      if (currentPhraseIndex >= phraseDeck.length) {
+        showModeCompletion("Outstanding! You spelled and assembled all verbatim phrases correctly!");
+        return;
+      }
+
+      const q = phraseDeck[currentPhraseIndex];
+      activeDraftWords = [];
+
+      // Split sentence into words and clean punctuation for chips
+      const rawWords = q.full.replace('.', '').split(' ');
+      availableBankWords = shuffleArray(rawWords.map((word, idx) => ({ id: `${word}-${idx}`, word })));
+
+      renderPhraseWorkspace();
+    }
+
+    function renderPhraseWorkspace() {
+      const draftZone = document.getElementById('constructedPhraseZone');
+      draftZone.innerHTML = '';
+
+      if (activeDraftWords.length === 0) {
+        draftZone.innerHTML = `<span class="text-slate-500 text-sm italic">Click word chips from the bank below to spell the sentence in order...</span>`;
+      } else {
+        activeDraftWords.forEach((item, idx) => {
+          const chip = document.createElement('button');
+          chip.className = "px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-rose-700 text-white font-semibold text-sm sm:text-base border border-emerald-500 transition shadow flex items-center gap-1.5 group";
+          chip.innerHTML = `<span>${item.word}</span> <span class="text-xs text-emerald-200 group-hover:text-white">✕</span>`;
+          chip.title = "Click to return word to bank";
+          chip.onclick = () => returnWordToBank(idx);
+          draftZone.appendChild(chip);
+        });
+      }
+
+      const bankZone = document.getElementById('phraseWordBank');
+      bankZone.innerHTML = '';
+
+      availableBankWords.forEach((item) => {
+        const chip = document.createElement('button');
+        chip.className = "px-4 py-2 rounded-xl bg-slate-700 hover:bg-emerald-600 text-white font-semibold text-sm sm:text-base border border-slate-600 hover:border-emerald-500 transition active:scale-95 shadow";
+        chip.textContent = item.word;
+        chip.onclick = () => addWordToDraft(item);
+        bankZone.appendChild(chip);
+      });
+    }
+
+    function addWordToDraft(item) {
+      activeDraftWords.push(item);
+      availableBankWords = availableBankWords.filter(w => w.id !== item.id);
+      renderPhraseWorkspace();
+    }
+
+    function returnWordToBank(index) {
+      const returned = activeDraftWords.splice(index, 1)[0];
+      availableBankWords.push(returned);
+      renderPhraseWorkspace();
+    }
+
+    function resetPhraseDraft() {
+      if (activeDraftWords.length === 0) return;
+      availableBankWords = [...availableBankWords, ...activeDraftWords];
+      activeDraftWords = [];
+      renderPhraseWorkspace();
+    }
+
+    function checkConstructedPhrase() {
+      if (currentPhraseIndex >= phraseDeck.length) return;
+      const q = phraseDeck[currentPhraseIndex];
+      const constructed = activeDraftWords.map(w => w.word).join(' ') + '.';
+
+      if (constructed === q.full) {
+        updateScore(20);
+        phraseCompletedCount++;
+        updatePhraseProgress();
+        showFeedback(true, `Exact Phrase Spelled: "${q.full}"`);
+
+        currentPhraseIndex++;
+        if (currentPhraseIndex < phraseDeck.length) {
+          setTimeout(renderCurrentPhraseQuestion, 600);
+        } else {
+          setTimeout(() => {
+            showModeCompletion("Perfect! You spelled every vital function phrase with 100% accuracy!");
+          }, 800);
+        }
+      } else {
+        updateScore(-2);
+        showFeedback(false, "Sentence order or spelling incomplete. Try again!", q.full);
+        const draftZone = document.getElementById('constructedPhraseZone');
+        draftZone.classList.add('anim-error');
+        setTimeout(() => draftZone.classList.remove('anim-error'), 500);
+      }
+    }
+
+    function speakCurrentPhraseTarget() {
+      if (currentPhraseIndex < phraseDeck.length) {
+        speakText(phraseDeck[currentPhraseIndex].full);
+      }
+    }
+
+    /* =========================================================================
+       GLOBAL NAVIGATION & COMPLETION MODAL
+       ========================================================================= */
+    function switchMode(mode) {
+      currentMode = mode;
+      completionCard.classList.add('hidden');
+      feedbackContainer.classList.add('hidden');
+
+      if (mode === 'termSpell') {
+        tabMode1.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-emerald-600 text-white shadow-sm";
+        tabMode2.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white";
+        modeSpellContainer.classList.remove('hidden');
+        modePhraseContainer.classList.add('hidden');
+        initSpellMode();
+      } else {
+        tabMode2.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-emerald-600 text-white shadow-sm";
+        tabMode1.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white";
+        modePhraseContainer.classList.remove('hidden');
+        modeSpellContainer.classList.add('hidden');
+        initPhraseMode();
+      }
+    }
+
+    function resetCurrentGame() {
+      completionCard.classList.add('hidden');
+      feedbackContainer.classList.add('hidden');
+      if (currentMode === 'termSpell') {
+        modeSpellContainer.classList.remove('hidden');
+        initSpellMode();
+      } else {
+        modePhraseContainer.classList.remove('hidden');
+        initPhraseMode();
+      }
+    }
+
+    function showModeCompletion(message) {
+      AudioEngine.playComplete();
+      launchConfetti();
+      modeSpellContainer.classList.add('hidden');
+      modePhraseContainer.classList.add('hidden');
+      completionCard.classList.remove('hidden');
+
+      document.getElementById('completionSummary').textContent = `${message} Final Score: ${score} points.`;
+      const nextBtn = document.getElementById('modalSwitchBtn');
+      nextBtn.textContent = currentMode === 'termSpell' ? 'Play Mode 2: Phrase Builder' : 'Play Mode 1: Term Spelling';
+    }
+
+    function switchModeAndPlayNext() {
+      switchMode(currentMode === 'termSpell' ? 'phraseBuild' : 'termSpell');
+    }
+
+    /* =========================================================================
+       PURE JAVASCRIPT CONFETTI CELEBRATION
+       ========================================================================= */
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#22c55e', '#10b981', '#14b8a6', '#38bdf8', '#facc15', '#ffffff'];
+
+      for (let i = 0; i < 90; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.7) * 14,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          opacity: 1
+        });
+      }
+
+      let animId;
+      function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let activeCount = 0;
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.25; // gravity
+          p.rotation += p.vRot;
+          p.opacity -= 0.012;
+
+          if (p.opacity > 0) {
+            activeCount++;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.opacity);
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+            ctx.restore();
+          }
+        });
+
+        if (activeCount > 0) {
+          animId = requestAnimationFrame(render);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          cancelAnimationFrame(animId);
+        }
+      }
+      render();
+    }
+
+    window.addEventListener('resize', () => {
+      const canvas = document.getElementById('confettiCanvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Initialize Game on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      initSpellMode();
+    });
+  </script>
+</body>
+</html>
+```
